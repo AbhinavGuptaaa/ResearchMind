@@ -12,7 +12,7 @@ def run_research_pipeline(topic: str) -> dict:
     search_agent = build_search_agent()
     search_result = search_agent.invoke({"messages": [("user", f"Find recent, reliable and detailed information about: {topic}")]
     })
-    state["search_results"] = search_result["messages"][-1].content
+    state["search_results"] = search_result["messages"][-1].text
 
     print("\nSearch Result:", state["search_results"])
 
@@ -32,7 +32,7 @@ def run_research_pipeline(topic: str) -> dict:
             )
         ]
     })
-    state["scraped_content"] = reader_result["messages"][-1].content
+    state["scraped_content"] = reader_result["messages"][-1].text
     print("\nScraped Content:\n", state["scraped_content"])
 
 
@@ -52,3 +52,21 @@ def run_research_pipeline(topic: str) -> dict:
     })
 
     print("\n Final Report\n",state['report'])
+
+
+    # Step 4 - Critic Report
+    print("\n" + "=" * 50)
+    print("Step 4 - Critic is reviewing the report...")
+    print("=" * 50)
+
+    state["feedback"] = critic_chain.invoke({
+        "report": state["report"]
+    })
+
+    print("\nCritic Report:\n", state["feedback"])
+
+    return state
+
+if __name__ == "__main__":
+    topic = input("\nEnter a research topic: ")
+    run_research_pipeline(topic)
