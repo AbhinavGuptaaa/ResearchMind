@@ -1,4 +1,5 @@
 import re
+from base64 import b64encode
 from html import escape
 from time import perf_counter
 import streamlit as st
@@ -78,9 +79,11 @@ small,
 /* Hero Section */
 
 .hero {
-    position: relative;
-    padding: 40px 0 26px;
-    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 31%;
+    align-items: center;
+    gap: 20px;
+    padding: 32px 0 24px;
 }
 
 .hero h1 {
@@ -90,15 +93,14 @@ small,
     padding: 0 0 16px;
 }
 
-.hero svg {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: 31%;
-    height: 100%;
-    z-index: -1;
+.hero .rm-orbit {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 340px;
+    justify-self: end;
+    background: radial-gradient(ellipse, #ff652e10, transparent 72%);
 }
-
 
 /* Main Cards */
 
@@ -333,7 +335,19 @@ small,
 
 @media(max-width: 760px) {
 
-    .hero svg,
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        padding: 16px 0;
+    }
+
+    .hero .rm-orbit {
+        grid-row: 1;
+        justify-self: center;
+        width: min(46%, 175px);
+    }
+
+    
     .brand small {
         display: none;
     }
@@ -517,53 +531,31 @@ html("""
 # HERO ILLUSTRATION
 # ==========================================================
 
+# Embed the README orbit as an image so it needs no external asset.
 rings = "".join(
-    f'<ellipse cx="150" cy="110" rx="134" ry="46" '
-    f'transform="rotate({i} 150 110)"/>'
-    for i in range(-36, 37, 4)
+    f'<ellipse cx="916" cy="160" rx="220" ry="69" '
+    f'transform="rotate({angle} 916 160)"/>'
+    for angle in range(-34, 35, 4)
 )
-
+orbit = f"""
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="676 10 480 300" width="480" height="300">
+    <g stroke="#ff652e" stroke-width="1.3" opacity=".82" fill="none">{rings}</g>
+    <circle cx="916" cy="160" r="17" fill="#ff652e"/>
+    
+</svg>
+"""
+logo = b64encode(orbit.strip().encode()).decode("ascii")
 
 html(f"""
 <div class="hero">
-
-    <svg viewBox="0 0 300 220" aria-hidden="true">
-
-        <g
-            fill="none"
-            stroke="#ff652e"
-            stroke-width=".85"
-            opacity=".65"
-        >
-            {rings}
-        </g>
-
-        <circle
-            cx="150"
-            cy="110"
-            r="12"
-            fill="#ff652e"
-        />
-
-        <circle
-            cx="284"
-            cy="110"
-            r="5"
-            fill="#fff2dc"
-        />
-
-    </svg>
-
-    <h1>
-        What would you<br>
-        like to <em>explore?</em>
-    </h1>
-
-    <div class="muted">
-        Ask a question. Get a report, supporting notes
-        and a critical review.
+    <div>
+        <h1>What would you<br>like to <em>explore?</em></h1>
+        <div class="muted">
+            Ask a question. Get a report, supporting notes and a critical review.
+        </div>
     </div>
-
+    <img class="rm-orbit" src="data:image/svg+xml;base64,{logo}"
+         alt="ResearchMind orbit" width="480" height="300">
 </div>
 """)
 
