@@ -1,503 +1,134 @@
-<div align="center">
+[![ResearchMind — Multi-agent research assistant. From a question to a reviewed report.](assets/researchmind.svg)](https://getresearchmind.streamlit.app/)
 
-# ✳ ResearchMind
+<p align="center">
+  <a href="https://getresearchmind.streamlit.app/"><img alt="Launch ResearchMind" src="https://img.shields.io/badge/Launch_ResearchMind-FF652E?style=for-the-badge&amp;logo=streamlit&amp;logoColor=white"></a>
+  <a href="#quickstart"><img alt="Run locally" src="https://img.shields.io/badge/Run_locally-222328?style=for-the-badge&amp;logo=python&amp;logoColor=FF652E"></a>
+  <a href="#how-it-works"><img alt="How it works" src="https://img.shields.io/badge/How_it_works-222328?style=for-the-badge"></a>
+</p>
 
-### Multi-Agent AI Research Assistant
+**ResearchMind** turns a question into a Markdown report you can inspect, critique and download. Two LangChain agents gather material from the web. Two Gemini chains draft the report and review it. The search results and reader notes stay alongside the draft so you can trace a claim back to the material behind it.
 
-**From questions to knowledge.**
+## Try a research question
 
-An AI-powered research assistant that searches the web, extracts relevant information, generates structured research reports and critically evaluates their quality.
+> **What limits rooftop solar adoption in India?**
 
-<br>
+Open the [live app](https://getresearchmind.streamlit.app/), select **Clean energy** and press **Start research**. The orange ring follows the active stage. A checkmark appears as each stage finishes.
 
-[![Live Demo](https://img.shields.io/badge/Launch_ResearchMind-FF652E?style=for-the-badge&logo=streamlit&logoColor=white)](https://getresearchmind.streamlit.app/)
-[![GitHub](https://img.shields.io/badge/GitHub-191A1E?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AbhinavGuptaaa/ResearchMind)
+| Tab | What to look for |
+| --- | --- |
+| **Report** | An introduction, at least three requested findings, a conclusion and any source URLs carried through to the draft. |
+| **Critique** | A score out of 10, strengths, suggested improvements and a one-line verdict. |
+| **Search results** | The search agent’s response, including links it retained from Tavily. |
+| **Reader notes** | A closer look at the page selected by the reader agent. |
 
-<br>
+For example, if the report identifies upfront cost as the biggest barrier, check whether the selected page compares costs with other barriers. A source that mentions cost alone cannot establish that ranking.
 
-![Python](https://img.shields.io/badge/Python-191A1E?style=for-the-badge&logo=python&logoColor=FF652E)
-![LangChain](https://img.shields.io/badge/LangChain-191A1E?style=for-the-badge&logo=langchain&logoColor=FF652E)
-![Gemini](https://img.shields.io/badge/Google_Gemini-191A1E?style=for-the-badge&logo=googlegemini&logoColor=FF652E)
-![Streamlit](https://img.shields.io/badge/Streamlit-191A1E?style=for-the-badge&logo=streamlit&logoColor=FF652E)
-![Tavily](https://img.shields.io/badge/Tavily-191A1E?style=for-the-badge&logoColor=FF652E)
+**Download report** saves the draft as `research.md`. The critique and working notes stay in the app.
 
-<br>
-
-[Overview](#overview) • [Features](#features) • [Architecture](#system-architecture) • [Installation](#installation) • [Usage](#usage) • [Author](#author)
-
-</div>
-
----
-
-## Overview
-
-ResearchMind is a multi-agent AI research system built using LangChain, Google Gemini, Tavily and Streamlit.
-
-It automates the process of gathering information, reading web content, synthesizing findings and evaluating research quality through a coordinated four-stage workflow.
-
-Users can enter a research question and receive a structured report alongside supporting research material and constructive AI-generated feedback.
-
-The system combines two specialized AI agents and two LLM chains, each responsible for a distinct stage of the research process.
-
-### Live Application
-
-**[Explore ResearchMind →](https://getresearchmind.streamlit.app/)**
-
----
-
-## Features
-
-| Feature | Description |
-|---|---|
-| Intelligent Web Search | Retrieves recent and relevant information using Tavily |
-| Automated Web Scraping | Extracts readable website content using BeautifulSoup |
-| Multi-Agent Architecture | Coordinates specialized agents and LLM chains |
-| Research Report Generation | Produces structured and detailed research reports |
-| AI-Powered Evaluation | Reviews generated reports and provides constructive feedback |
-| Quality Scoring | Generates a research quality score out of 10 |
-| Live Progress Tracking | Displays the execution status of each research stage |
-| Research Analytics | Displays word count, execution time and critic score |
-| Markdown Export | Downloads generated reports as Markdown files |
-| Interactive Interface | Provides a custom dark-themed Streamlit dashboard |
-| Session Management | Preserves the latest successful research results |
-
----
-
-## System Architecture
-
-ResearchMind follows a sequential research workflow where information gathered by the agents is passed to specialized generation and evaluation chains.
+## How it works
 
 ```mermaid
 flowchart TD
-
-    A["User Research Query"] --> B["Streamlit Interface"]
-
-    B --> C["Search Agent"]
-    C --> D["Tavily Search API"]
-    D --> E["Search Results"]
-
-    E --> F["Reader Agent"]
-    F --> G["BeautifulSoup Scraper"]
-    G --> H["Extracted Content"]
-
-    E --> I["Combined Research"]
-    H --> I
-
-    I --> J["Writer Chain"]
-    J --> K["Generated Research Report"]
-
-    K --> L["Critic Chain"]
-    L --> M["Quality Score and Feedback"]
-
-    K --> N["Research Dashboard"]
-    M --> N
-
-    N --> O["Download Report"]
-
-    classDef orange fill:#FF652E,stroke:#FF652E,color:#101113,stroke-width:2px
-    classDef dark fill:#191A1E,stroke:#FF652E,color:#FFFFFF,stroke-width:2px
-    classDef neutral fill:#25262A,stroke:#555555,color:#FFFFFF
-
-    class A,B,N,O orange
-    class C,F,J,L dark
-    class D,E,G,H,I,K,M neutral
+    Q["Research question"] --> S["01 · Search agent"]
+    S -->|"Search results"| R["02 · Reader agent"]
+    S -->|"Search results"| W["03 · Writer chain"]
+    R -->|"Reader notes"| W
+    W --> D["Markdown report"]
+    D --> C["04 · Critic chain"]
+    C --> F["Score and feedback"]
+    classDef stage fill:#191A1E,stroke:#FF652E,color:#FFF7EB,stroke-width:2px
+    classDef output fill:#FF652E,stroke:#FF652E,color:#101113
+    class S,R,W,C stage
+    class D,F output
 ```
 
----
+The two agents can call tools. The two chains follow fixed prompts. All four stages share the Gemini model configured in [agents.py](agents.py).
 
-## Research Workflow
+- **Search** uses Tavily through `web_search`. Each call returns up to five results with titles, URLs and snippets capped at 300 characters each.
+- **Read** asks the reader to select one relevant URL. The `scrape_url` tool uses Requests and BeautifulSoup to remove scripts, styles, navigation and footers, then returns up to 3,000 characters of page text.
+- **Write** combines the search response and reader notes. LangChain passes the material through a prompt template, Gemini and a string output parser.
+- **Review** sends the draft to the critic. Its feedback appears separately so you can decide what to revise.
 
-### 01 — Search Agent
+> [!IMPORTANT]
+> The critic sees the report alone. Its score reflects the model’s assessment of the draft, not independent fact-checking. Open the original sources before citing a claim. Pages that rely on JavaScript may yield incomplete notes.
 
-The Search Agent gathers relevant information from the internet using the Tavily Search API.
+## Quickstart
 
-**Responsibilities**
+Use Python 3.12 for the setup below. You’ll need a [Gemini API key](https://aistudio.google.com/apikey) and a [Tavily API key](https://app.tavily.com/).
 
-- Perform web searches based on the research topic.
-- Retrieve relevant web resources.
-- Collect titles, URLs and content snippets.
-- Prepare research material for further analysis.
-
-**Tools and technologies**
-
-`LangChain` `Tavily API` `Google Gemini`
-
----
-
-### 02 — Reader Agent
-
-The Reader Agent analyzes search results and selects a relevant resource for deeper reading.
-
-**Responsibilities**
-
-- Identify a relevant URL from the search results.
-- Retrieve HTML content.
-- Remove scripts, styles and unnecessary navigation elements.
-- Extract readable text.
-- Produce detailed research notes.
-
-**Tools and technologies**
-
-`BeautifulSoup4` `Requests` `LangChain` `Google Gemini`
-
----
-
-### 03 — Writer Chain
-
-The Writer Chain combines the search results and extracted content to generate a structured research report.
-
-The generated report is organized into the following sections.
-
-- Introduction
-- Key Findings
-- Detailed Analysis
-- Conclusion
-- Available Sources
-
-**LangChain Implementation**
-
-```python
-writer_chain = writer_prompt | llm | StrOutputParser()
-```
-
-**Tools and technologies**
-
-`ChatPromptTemplate` `Google Gemini` `StrOutputParser`
-
----
-
-### 04 — Critic Chain
-
-The Critic Chain evaluates the generated research report and provides constructive feedback.
-
-The evaluation includes:
-
-- Quality score out of 10
-- Strengths
-- Areas for improvement
-- One-line verdict
-
-**LangChain Implementation**
-
-```python
-critic_chain = critic_prompt | llm | StrOutputParser()
-```
-
-The evaluation helps users identify potential weaknesses and opportunities to improve the generated research.
-
----
-
-## Technology Stack
-
-| Category | Technology |
-|---|---|
-| Programming Language | Python |
-| Generative AI | Google Gemini |
-| AI Framework | LangChain |
-| Model | Gemini 3.5 Flash Lite |
-| Agent Creation | LangChain create_agent |
-| Web Search | Tavily API |
-| Web Scraping | BeautifulSoup4 |
-| HTTP Requests | Requests |
-| Prompt Engineering | ChatPromptTemplate |
-| Output Parsing | StrOutputParser |
-| Frontend | Streamlit |
-| UI Styling | Custom CSS |
-| Environment Management | Python Dotenv |
-| Version Control | Git and GitHub |
-| Deployment | Streamlit Community Cloud |
-
----
-
-## Project Structure
-
-```text
-ResearchMind/
-│
-├── app.py
-├── agents.py
-├── tools.py
-├── pipeline.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-| File | Purpose |
-|---|---|
-| `app.py` | Streamlit interface, live progress tracking and research orchestration |
-| `agents.py` | LLM configuration, AI agents, writer and critic chains |
-| `tools.py` | Web search and web scraping tools |
-| `pipeline.py` | Terminal-based research pipeline |
-| `requirements.txt` | Project dependencies |
-| `.gitignore` | Excludes sensitive and unnecessary files |
-| `README.md` | Project documentation |
-
----
-
-## Installation
-
-### Prerequisites
-
-- Python 3.12 recommended
-- Git
-- Google Gemini API key
-- Tavily API key
-
-### 1. Clone the repository
+### 1. Install the project
 
 ```bash
 git clone https://github.com/AbhinavGuptaaa/ResearchMind.git
-```
-
-```bash
 cd ResearchMind
-```
-
-### 2. Create a virtual environment
-
-```bash
 python3 -m venv .venv
-```
-
-Activate the virtual environment.
-
-**macOS / Linux**
-
-```bash
 source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-**Windows PowerShell**
+On Windows PowerShell, create the environment with `py -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`.
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
+### 2. Configure your keys
 
-### 3. Install dependencies
+Create a local `.env` file alongside `app.py`. Replace both placeholders and keep this file out of Git.
 
-```bash
-pip install -r requirements.txt
-```
-
-Alternatively, using uv:
-
-```bash
-uv venv
-uv pip install -r requirements.txt
-```
-
-### 4. Configure environment variables
-
-Create a `.env` file in the root directory.
-
-```env
-GOOGLE_API_KEY=your_google_api_key
+```dotenv
+GOOGLE_API_KEY=your_gemini_api_key
 TAVILY_API_KEY=your_tavily_api_key
 ```
 
-Generate your API keys using the following platforms.
-
-| API | Platform |
-|---|---|
-| Google Gemini | [Google AI Studio](https://aistudio.google.com/apikey) |
-| Tavily | [Tavily Dashboard](https://app.tavily.com/) |
-
-> [!IMPORTANT]
-> Never commit your `.env` file or API credentials to GitHub.
-
----
-
-## Usage
-
-### Run the Streamlit application
+### 3. Run the app
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
-Open the local URL displayed in your terminal.
+Open the local URL printed in the terminal. The browser interface displays stage progress, elapsed time, word count and the critic’s score when available.
 
-```text
-http://localhost:8501
-```
+<details>
+<summary><strong>Use the terminal or call the pipeline from Python</strong></summary>
 
-### Run the terminal application
+Run the interactive command and enter a topic when prompted.
 
 ```bash
 python pipeline.py
 ```
 
-Enter a research topic when prompted.
-
-### Use the pipeline programmatically
+To use the results in another script, call the pipeline directly.
 
 ```python
 from pipeline import run_research_pipeline
 
-result = run_research_pipeline(
-    "How are AI agents transforming software development?"
-)
-
+result = run_research_pipeline("How do AI agents improve software testing?")
 print(result["report"])
 print(result["feedback"])
 ```
 
-The pipeline returns a dictionary containing the following information.
+The returned dictionary also contains `search_results` and `scraped_content`. The terminal pipeline prints intermediate output and passes the first 800 characters of the search response to the reader. The Streamlit app passes the full response, so the two interfaces can select different pages.
 
-| Key | Output |
-|---|---|
-| `search_results` | Search Agent response |
-| `scraped_content` | Reader Agent response |
-| `report` | Generated research report |
-| `feedback` | Critic evaluation |
+</details>
 
----
+## Project structure
 
-## Example Research Topics
+| File | Responsibility |
+| --- | --- |
+| [app.py](app.py) | Streamlit interface, live stage updates, session state and Markdown export |
+| [pipeline.py](pipeline.py) | Terminal workflow and the callable `run_research_pipeline()` function |
+| [agents.py](agents.py) | Gemini configuration, agent builders, writing prompt and review prompt |
+| [tools.py](tools.py) | Tavily search and HTML text extraction |
+| [requirements.txt](requirements.txt) | Python dependencies for local runs and deployment |
 
-Try exploring any of the following questions.
+## Deploy your own instance
 
-- How are AI agents transforming software engineering?
-- What is the impact of generative AI on education in India?
-- What are the latest advancements in quantum computing?
-- How does retrieval-augmented generation improve LLM applications?
-- What limits rooftop solar adoption in India?
-- What has Chandrayaan-3 revealed about the Moon?
-
----
-
-## Research Dashboard
-
-The application organizes research results into four dedicated tabs.
-
-| Tab | Content |
-|---|---|
-| Report | Complete structured research report |
-| Critique | AI-generated evaluation and recommendations |
-| Search Results | Information retrieved by the Search Agent |
-| Reader Notes | Detailed content gathered by the Reader Agent |
-
-Additional dashboard information includes:
-
-- Total word count
-- Research execution time
-- Critic quality score
-- Pipeline completion status
-- Downloadable Markdown report
-
----
-
-## Core AI Concepts
-
-ResearchMind demonstrates the practical implementation of several Generative AI concepts.
-
-- Large Language Models
-- Multi-Agent Systems
-- Agent Orchestration
-- Tool Calling
-- Custom LangChain Tools
-- Prompt Engineering
-- LangChain Expression Language (LCEL)
-- Sequential Workflows
-- Output Parsing
-- Web-Based Information Retrieval
-- Automated Report Generation
-- LLM-Based Evaluation
-- State Management
-
----
-
-## Deployment
-
-ResearchMind is deployed on Streamlit Community Cloud.
-
-### Deploy your own instance
-
-1. Fork this repository.
-2. Visit [Streamlit Community Cloud](https://share.streamlit.io/).
-3. Create a new application.
-4. Select your GitHub repository.
-5. Set the main file path to `app.py`.
-6. Open Advanced Settings.
-7. Configure your API secrets.
+On [Streamlit Community Cloud](https://share.streamlit.io/), select your repository and branch, then set the entry point to `app.py`. In **Advanced settings → Secrets**, enter the keys in TOML format.
 
 ```toml
-GOOGLE_API_KEY = "your_google_api_key"
+GOOGLE_API_KEY = "your_gemini_api_key"
 TAVILY_API_KEY = "your_tavily_api_key"
 ```
 
-8. Save the settings and deploy the application.
+Keep `.env` and `.streamlit/secrets.toml` out of version control. Each research run uses the configured accounts’ API quotas. Before opening an instance to untrusted users, add usage limits and restrict the scraper to permitted public destinations, including redirects.
 
 ---
 
-## Current Limitations
-
-- Research quality depends on the availability and relevance of web sources.
-- The search tool retrieves up to five results per search call.
-- The scraping tool extracts up to 3,000 characters per page.
-- JavaScript-heavy websites may return incomplete content.
-- API usage is subject to provider quotas and rate limits.
-- The critic evaluates the generated report without independently verifying its factual claims.
-
-Users should verify important information against original sources before relying on generated reports.
-
----
-
-## Future Enhancements
-
-- [ ] Multi-source parallel web scraping
-- [ ] PDF and DOCX report export
-- [ ] Research history and persistent storage
-- [ ] Automated citation verification
-- [ ] Follow-up research conversations
-- [ ] User authentication
-- [ ] Interactive research visualizations
-- [ ] Vector database integration
-- [ ] RAG-based research memory
-- [ ] Automated report refinement using critic feedback
-- [ ] Configurable research depth
-- [ ] API usage monitoring and rate limiting
-
----
-
-## Contributing
-
-Contributions, suggestions and improvements are welcome.
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Commit your changes.
-4. Push your branch.
-5. Open a pull request.
-
----
-
-## Author
-
-<div align="center">
-
-### Abhinav Gupta
-
-Computer Science Engineering  
-SRM Institute of Science and Technology
-
-[![GitHub](https://img.shields.io/badge/Abhinav_Gupta-FF652E?style=for-the-badge&logo=github&logoColor=white)](https://github.com/AbhinavGuptaaa)
-
-</div>
-
----
-
-<div align="center">
-
-### ✳ ResearchMind
-
-**From questions to knowledge.**
-
-Built with Python, LangChain, Gemini and Streamlit.
-
-If you find this project useful, consider giving it a star.
-
-[Live Application](https://getresearchmind.streamlit.app/) • [GitHub Repository](https://github.com/AbhinavGuptaaa/ResearchMind) • [Report an Issue](https://github.com/AbhinavGuptaaa/ResearchMind/issues)
-
-</div>
+Built by [**Abhinav Gupta**](https://github.com/AbhinavGuptaaa) · [Live app](https://getresearchmind.streamlit.app/) · [Report an issue](https://github.com/AbhinavGuptaaa/ResearchMind/issues)
