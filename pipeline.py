@@ -4,7 +4,7 @@ def run_research_pipeline(topic: str) -> dict:
 
     state = {}
 
-    # Search Agent Working
+    #Step 1 - Search Agent
     print("\n" + "=" * 50)
     print("Step 1 - Search Agent is working...")
     print("=" * 50)
@@ -13,5 +13,24 @@ def run_research_pipeline(topic: str) -> dict:
     search_result = search_agent.invoke({"messages": [("user", f"Find recent, reliable and detailed information about: {topic}")]
     })
     state["search_results"] = search_result["messages"][-1].content
-    
+
     print("\nSearch Result:", state["search_results"])
+
+
+    # Step 2 - Reader Agent
+    print("\n" + "=" * 50)
+    print("Step 2 - Reader Agent is scraping top resources...")
+    print("=" * 50)
+
+    reader_agent = build_reader_agent()
+    reader_result = reader_agent.invoke({
+        "messages": [
+            ("user",
+             f"Based on the following search results about '{topic}', "
+             f"pick the most relevant URL and scrape it for deeper content.\n\n"
+             f"Search Results:\n{state['search_results'][:800]}"
+            )
+        ]
+    })
+    state["scraped_content"] = reader_result["messages"][-1].content
+    print("\nScraped Content:\n", state["scraped_content"])
