@@ -1,6 +1,6 @@
 <div align="center">
 
-# ✳ ResearchMind
+# ResearchMind
 
 ### Multi-Agent AI Research Assistant
 
@@ -490,7 +490,7 @@ SRM Institute of Science and Technology
 
 <div align="center">
 
-### ✳ ResearchMind
+### ResearchMind
 
 **From questions to knowledge.**
 
